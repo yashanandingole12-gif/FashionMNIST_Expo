@@ -35,3 +35,4 @@ print(gray.sum())
 # 0 means select the first column
 '''
 
+

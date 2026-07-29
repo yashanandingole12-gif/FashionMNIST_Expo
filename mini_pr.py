@@ -1,6 +1,6 @@
 import matplotlib.pyplot as plt
 from day2 import train_dataset  # Ensure day2.py exists and has train_dataset
-
+import torch
 class Fashion:
     def __init__(self,dataset):
         self.dataset = dataset
@@ -105,6 +105,51 @@ class Fashion:
         for index, class_name in enumerate(self.dataset.classes):
             print(f"Class Name:{index} -- {class_name}\n")
 
+    def transform_menu(self):
+        original = self.train.squeeze().clone()  # keep original safe
+        transformed = original.clone()
+
+        while True:
+            print("\n--- Image Transformer Menu ---")
+            print("1. Show Original")
+            print("2. Show Binary Grid")
+            print("3. Flip Horizontal")
+            print("4. Flip Vertical")
+            print("5. Shift Rows")
+            print("6. Shift Columns")
+            print("7. Random Shuffle")
+            print("8. Reset")
+            print("9. Exit")
+
+            choice = int(input("Enter choice: "))
+
+            if choice == 1:
+                transformed = original.clone()
+            elif choice == 2:
+                transformed = (transformed > 0.5).float()
+            elif choice == 3:
+                transformed = torch.flip(transformed, dims=[1])
+            elif choice == 4:
+                transformed = torch.flip(transformed, dims=[0])
+            elif choice == 5:
+                transformed = torch.roll(transformed, shifts=1, dims=0)
+            elif choice == 6:
+                transformed = torch.roll(transformed, shifts=1, dims=1)
+            elif choice == 7:
+                transformed = transformed[torch.randperm(28), :]
+            elif choice == 8:
+                transformed = original.clone()
+            elif choice == 9:
+                print("Exiting Transformer Menu...")
+                break
+            else:
+                print("Invalid choice, try again.")
+                continue
+
+            plt.imshow(transformed, cmap="gray")
+            plt.show()
+
+
 # Example usage:
 if __name__ == "__main__":
     fashion = Fashion(train_dataset)  # Pass your dataset
@@ -116,6 +161,7 @@ if __name__ == "__main__":
         fashion.image_statistics()
         fashion.image_matrix()
         fashion.show_classes()
+        fashion.transform_menu()
 
         retry = input("Do you want to inspect another image? (y/n): ").lower()
         if retry == "n":
